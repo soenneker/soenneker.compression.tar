@@ -47,6 +47,6 @@
 
     <ItemGroup>
         <PackageReference Include="SharpCompress" Version="0.50.12" />
-        <PackageReference Include="Soenneker.Extensions.ValueTask" Version="11.0.139" />
+        <PackageReference Include="Soenneker.Extensions.ValueTask" Version="11.0.140" />
     </ItemGroup>
 </Project>
