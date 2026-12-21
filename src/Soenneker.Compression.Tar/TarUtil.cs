@@ -54,8 +54,23 @@ public sealed class TarUtil : ITarUtil
 
     private static string GetSafeDestinationPath(string rootPath, string entryPath)
     {
-        string relativePath = entryPath.Replace('/', Path.DirectorySeparatorChar);
-        string destinationPath = Path.GetFullPath(Path.Combine(rootPath, relativePath));
+        // The normalized root already ends in a separator. Keep Path.Combine semantics for rooted entries.
+        char separator = '/';
+        string combined;
+        if (Path.IsPathRooted(entryPath) || entryPath.StartsWith(separator))
+        {
+            combined = Path.Combine(rootPath, entryPath.Replace(separator, Path.DirectorySeparatorChar));
+        }
+        else
+        {
+            combined = string.Create(rootPath.Length + entryPath.Length, (rootPath, entryPath, separator), static (buffer, state) =>
+            {
+                state.rootPath.AsSpan().CopyTo(buffer);
+                state.entryPath.AsSpan().Replace(buffer[state.rootPath.Length..], state.separator, Path.DirectorySeparatorChar);
+            });
+        }
+
+        string destinationPath = Path.GetFullPath(combined);
         StringComparison comparison = OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal;
 
         if (!destinationPath.StartsWith(rootPath, comparison))
