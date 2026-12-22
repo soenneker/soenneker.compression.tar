@@ -15,6 +15,10 @@ namespace Soenneker.Compression.Tar;
 /// <inheritdoc cref="ITarUtil"/>
 public sealed class TarUtil : ITarUtil
 {
+    private static readonly Action<ILogger, string, string, Exception?> _logExtracting =
+        LoggerMessage.Define<string, string>(LogLevel.Information, default,
+            "Extracting tar file: {FilePath} to {OutputFilePath} ...");
+
     private readonly ILogger<TarUtil> _logger;
 
     public TarUtil(ILogger<TarUtil> logger)
@@ -24,7 +28,7 @@ public sealed class TarUtil : ITarUtil
 
     public async ValueTask Extract(string filePath, string outputDir, CancellationToken cancellationToken = default)
     {
-        _logger.LogInformation("Extracting tar file: {FilePath} to {OutputFilePath} ...", filePath, outputDir);
+        _logExtracting(_logger, filePath, outputDir, null);
 
         string rootPath = EnsureTrailingSeparator(Path.GetFullPath(outputDir));
         Directory.CreateDirectory(rootPath);
