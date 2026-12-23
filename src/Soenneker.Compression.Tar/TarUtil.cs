@@ -1,4 +1,7 @@
-﻿using Microsoft.Extensions.Logging;
+﻿using Soenneker.Utils.Path;
+using Soenneker.Utils.Directory.Abstract;
+using Microsoft.Extensions.Logging.Abstractions;
+using Microsoft.Extensions.Logging;
 using SharpCompress.Archives;
 using SharpCompress.Archives.Tar;
 using Soenneker.Compression.Tar.Abstract;
@@ -21,8 +24,17 @@ public sealed class TarUtil : ITarUtil
 
     private readonly ILogger<TarUtil> _logger;
 
+    private readonly IDirectoryUtil _directoryUtil;
+
     public TarUtil(ILogger<TarUtil> logger)
+        : this(logger,
+            new Soenneker.Utils.Directory.DirectoryUtil(new PathUtil(), NullLogger<Soenneker.Utils.Directory.DirectoryUtil>.Instance))
     {
+    }
+
+    public TarUtil(ILogger<TarUtil> logger, IDirectoryUtil directoryUtil)
+    {
+        _directoryUtil = directoryUtil;
         _logger = logger;
     }
 
@@ -31,7 +43,7 @@ public sealed class TarUtil : ITarUtil
         _logExtracting(_logger, filePath, outputDir, null);
 
         string rootPath = EnsureTrailingSeparator(Path.GetFullPath(outputDir));
-        Directory.CreateDirectory(rootPath);
+        await _directoryUtil.Create(rootPath, cancellationToken: cancellationToken);
 
         var destinationPaths = new HashSet<string>(OperatingSystem.IsWindows() ? StringComparer.OrdinalIgnoreCase : StringComparer.Ordinal);
         await using IWritableAsyncArchive<TarWriterOptions> archive = await TarArchive.OpenAsyncArchive(filePath, cancellationToken: cancellationToken).NoSync();
@@ -50,7 +62,7 @@ public sealed class TarUtil : ITarUtil
 
             string? parentDirectory = Path.GetDirectoryName(destinationPath);
             if (parentDirectory is not null)
-                Directory.CreateDirectory(parentDirectory);
+                await _directoryUtil.Create(parentDirectory, cancellationToken: cancellationToken);
 
             await entry.WriteToFileAsync(destinationPath, null, cancellationToken).NoSync();
         }

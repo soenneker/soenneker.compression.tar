@@ -1,4 +1,5 @@
-﻿using Microsoft.Extensions.DependencyInjection;
+﻿using Soenneker.Utils.Directory.Registrars;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Soenneker.Compression.Tar.Abstract;
 
@@ -16,6 +17,7 @@ public static class TarUtilRegistrar
     /// <returns>The same service collection, so additional registrations can be chained.</returns>
     public static IServiceCollection AddTarUtilAsSingleton(this IServiceCollection services)
     {
+        services.AddDirectoryUtilAsSingleton();
         services.TryAddSingleton<ITarUtil, TarUtil>();
 
         return services;
@@ -28,6 +30,7 @@ public static class TarUtilRegistrar
     /// <returns>The same service collection, so additional registrations can be chained.</returns>
     public static IServiceCollection AddTarUtilAsScoped(this IServiceCollection services)
     {
+        services.AddDirectoryUtilAsScoped();
         services.TryAddScoped<ITarUtil, TarUtil>();
 
         return services;
