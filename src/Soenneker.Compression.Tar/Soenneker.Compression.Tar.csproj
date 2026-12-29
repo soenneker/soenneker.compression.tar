@@ -46,7 +46,7 @@
     </ItemGroup>
 
     <ItemGroup>
-        <PackageReference Include="Soenneker.Utils.Directory" Version="11.0.1026" />
+        <PackageReference Include="Soenneker.Utils.Directory" Version="11.0.1028" />
         <PackageReference Include="SharpCompress" Version="0.50.12" />
         <PackageReference Include="Soenneker.Extensions.ValueTask" Version="11.0.144" />
     </ItemGroup>
